@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mobile Full Video Experience</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      background: #000;
+      color: #fff;
+      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      overflow: hidden;
+    }
+
+    .video-experience {
+      position: relative;
+      width: 100vw;
+      height: 100svh;
+      overflow: hidden;
+      background: #000;
+      isolation: isolate;
+    }
+
+    .bg-video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center center;
+      z-index: -2;
+    }
+
+    .overlay {
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      background: linear-gradient(
+        to bottom,
+        rgba(0, 0, 0, 0.08),
+        rgba(0, 0, 0, 0.58)
+      );
+      pointer-events: none;
+    }
+
+    .content {
+      position: absolute;
+      left: 20px;
+      right: 20px;
+      bottom: 34px;
+      z-index: 2;
+    }
+
+    .content h1 {
+      font-size: clamp(34px, 12vw, 54px);
+      line-height: 0.95;
+      letter-spacing: -0.055em;
+      margin-bottom: 12px;
+    }
+
+    .content p {
+      max-width: 330px;
+      font-size: 15px;
+      line-height: 1.5;
+      opacity: 0.86;
+      margin-bottom: 18px;
+    }
+
+    .btn {
+      min-height: 48px;
+      padding: 0 22px;
+      border-radius: 999px;
+      border: 0;
+      background: #fff;
+      color: #0b0b0b;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .rotate-option {
+      position: fixed;
+      left: 14px;
+      right: 14px;
+      bottom: 14px;
+      z-index: 5;
+      padding: 13px 14px;
+      border-radius: 22px;
+      background: rgba(10, 10, 10, 0.68);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+    }
+
+    .rotate-option-inner {
+      display: grid;
+      grid-template-columns: 40px 1fr 32px;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .rotate-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      font-size: 22px;
+    }
+
+    .rotate-title {
+      font-size: 13.5px;
+      font-weight: 800;
+      margin-bottom: 3px;
+    }
+
+    .rotate-text {
+      font-size: 12px;
+      line-height: 1.35;
+      opacity: 0.7;
+    }
+
+    .close-rotate {
+      width: 32px;
+      height: 32px;
+      border-radius: 999px;
+      border: 0;
+      background: rgba(255, 255, 255, 0.13);
+      color: #fff;
+      font-size: 18px;
+      cursor: pointer;
+    }
+
+    .landscape-label {
+      display: none;
+      position: fixed;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 5;
+      padding: 9px 14px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.5);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    /* Mobile vertical: normal usable view */
+    @media (max-width: 767px) and (orientation: portrait) {
+      .bg-video {
+        object-fit: cover;
+        object-position: center center;
+      }
+
+      .content {
+        bottom: 120px;
+      }
+
+      .rotate-option[data-hidden="true"] {
+        display: none;
+      }
+    }
+
+    /* Mobile horizontal: full cinematic video */
+    @media (max-width: 940px) and (orientation: landscape) {
+      .video-experience {
+        height: 100svh;
+      }
+
+      .bg-video {
+        object-fit: cover;
+        object-position: center center;
+      }
+
+      .overlay {
+        background: linear-gradient(
+          to right,
+          rgba(0, 0, 0, 0.58),
+          rgba(0, 0, 0, 0.04),
+          rgba(0, 0, 0, 0.04)
+        );
+      }
+
+      .content {
+        left: 24px;
+        right: auto;
+        bottom: 22px;
+        max-width: 360px;
+      }
+
+      .content h1 {
+        font-size: clamp(30px, 6vw, 48px);
+      }
+
+      .content p {
+        font-size: 13px;
+        max-width: 310px;
+      }
+
+      .rotate-option {
+        display: none;
+      }
+
+      .landscape-label {
+        display: block;
+      }
+    }
+
+    /* Desktop fallback */
+    @media (min-width: 941px) {
+      body {
+        overflow: auto;
+      }
+
+      .video-experience {
+        min-height: 100svh;
+      }
+
+      .content {
+        max-width: 620px;
+        left: 48px;
+        bottom: 56px;
+      }
+
+      .content h1 {
+        font-size: clamp(56px, 7vw, 96px);
+      }
+
+      .content p {
+        max-width: 450px;
+        font-size: 18px;
+      }
+
+      .rotate-option,
+      .landscape-label {
+        display: none;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .bg-video {
+        animation: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="video-experience">
+    <video
+      class="bg-video"
+      autoplay
+      muted
+      loop
+      playsinline
+      preload="metadata"
+    >
+      <source src="https://res.cloudinary.com/dllgscxar/video/upload/v1777199956/WhatsApp_Video_2026-04-26_at_1.38.44_PM_x15bak.mp4" type="video/mp4" />
+    </video>
+
+    <div class="overlay"></div>
+
+    <div class="landscape-label">Full video view enabled</div>
+
+    <section class="content">
+      <h1>Feel the full experience.</h1>
+      <p>Rotate your screen for a wider, more cinematic video view — or continue normally in vertical mode.</p>
+      <a class="btn" href="#">Book Now</a>
+    </section>
+
+    <aside class="rotate-option" id="rotateOption" aria-live="polite">
+      <div class="rotate-option-inner">
+        <div class="rotate-icon" aria-hidden="true">↻</div>
+        <div>
+          <div class="rotate-title">Rotate for the full vibe</div>
+          <div class="rotate-text">Turn your phone sideways to view the video in full cinematic mode.</div>
+        </div>
+        <button class="close-rotate" id="closeRotate" type="button" aria-label="Close rotate suggestion">×</button>
+      </div>
+    </aside>
+  </main>
+
+  <script>
+    const rotateOption = document.getElementById("rotateOption");
+    const closeRotate = document.getElementById("closeRotate");
+    const DISMISS_KEY = "rotate-option-dismissed";
+
+    function isPortraitMobile() {
+      return window.matchMedia("(max-width: 767px) and (orientation: portrait)").matches;
+    }
+
+    function updateRotateOption() {
+      const dismissed = sessionStorage.getItem(DISMISS_KEY) === "true";
+      rotateOption.dataset.hidden = isPortraitMobile() && !dismissed ? "false" : "true";
+    }
+
+    closeRotate.addEventListener("click", () => {
+      sessionStorage.setItem(DISMISS_KEY, "true");
+      updateRotateOption();
+    });
+
+    window.addEventListener("resize", updateRotateOption);
+    window.addEventListener("orientationchange", updateRotateOption);
+
+    updateRotateOption();
+  </script>
+</body>
+</html>
